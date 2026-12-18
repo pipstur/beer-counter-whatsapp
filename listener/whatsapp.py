@@ -38,7 +38,7 @@ def open_group(page: Page, group_prefix: str) -> None:
 
 
 def get_chat_panel(page: Page) -> Locator:
-    panel = page.locator('//*[@id="main"]/div[2]/div/div/div[2]/div[3]')
+    panel = page.locator('#main [data-testid="conversation-panel-messages"]')
     if not panel.element_handle(timeout=10_000):
         raise RuntimeError("Chat panel not found")
     return panel
