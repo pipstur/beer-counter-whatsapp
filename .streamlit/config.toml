@@ -1,0 +1,9 @@
+# light and dark sections keep Streamlit's automatic light/dark switching
+[theme.light]
+primaryColor = "#D98E04"
+
+[theme.dark]
+primaryColor = "#F2A81D"
+
+[client]
+toolbarMode = "minimal"
