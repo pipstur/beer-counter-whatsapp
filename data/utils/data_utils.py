@@ -45,6 +45,35 @@ def parse_time_12h(timestamp: str) -> tuple[int, int, str]:
     return int(hour_str), int(minute_str), (ampm or "").upper()
 
 
+PRE_PLAIN_REGEX = re.compile(r"\[\s*([^,\]]+?)\s*,\s*(\d{1,2})[/.](\d{1,2})[/.](\d{4})\s*\]")
+
+
+def parse_pre_plain_datetime(pre: Optional[str]) -> Optional[datetime]:
+    """
+    Reads WhatsApp's own timestamp from a message's data-pre-plain-text, e.g.
+    '[8:04 PM, 11/9/2026] Jonas: '. 12h clocks come with month/day dates (US
+    locale), 24h clocks with day/month. Returns None when there is no usable date.
+    """
+    match = PRE_PLAIN_REGEX.search(pre or "")
+    if not match:
+        return None
+    time_str, first, second, year = match.groups()
+    try:
+        hour, minute, ampm = parse_time_12h(time_str)
+        month, day = (int(first), int(second)) if ampm else (int(second), int(first))
+        return datetime(int(year), month, day, convert_to_24h(hour, ampm), minute)
+    except ValueError:
+        return None
+
+
+def extract_message_datetime(msg: Locator) -> Optional[datetime]:
+    """WhatsApp's own date for a message; only text and captioned messages carry one."""
+    pre = msg.locator("[data-pre-plain-text]")
+    if pre.count() == 0:
+        return None
+    return parse_pre_plain_datetime(pre.first.get_attribute("data-pre-plain-text"))
+
+
 def resolve_message_date(
     timestamp_ampm: Optional[str],
     last_seen_ampm: Optional[str],

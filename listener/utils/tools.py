@@ -14,6 +14,7 @@ from playwright.sync_api import (
     TimeoutError as PlaywrightTimeoutError,
 )
 from data.utils.data_utils import (
+    extract_message_datetime,
     extract_user_timestamp,
     parse_time_12h,
     get_beer_count,
@@ -103,20 +104,26 @@ def process_message(
 
         timestamp, nickname, _ = extract_user_timestamp(msg)
         beer_count = get_beer_count(msg)
-
-        if beer_count is None or timestamp == "unknown":
-            seen_ids.add(msg_id)
-            return last_hour, last_minute, current_date
-
         seen_ids.add(msg_id)
 
-        hour, minute, ampm = parse_time_12h(timestamp)
-        hour_24 = convert_to_24h(hour, ampm)
+        # WhatsApp's own date beats guessing from midnight wrap-arounds. Any message
+        # that has one, beer or not, re-anchors the guess for the undated ones around it.
+        anchor = extract_message_datetime(msg)
+        if anchor is not None:
+            current_date, last_hour, last_minute = anchor.date(), anchor.hour, anchor.minute
 
-        current_date = determine_day_rollover(
-            last_hour, last_minute, hour_24, minute, current_date
-        )
-        last_hour, last_minute = hour_24, minute
+        if beer_count is None or timestamp == "unknown":
+            return last_hour, last_minute, current_date
+
+        if anchor is not None:
+            hour_24, minute = anchor.hour, anchor.minute
+        else:
+            hour, minute, ampm = parse_time_12h(timestamp)
+            hour_24 = convert_to_24h(hour, ampm)
+            current_date = determine_day_rollover(
+                last_hour, last_minute, hour_24, minute, current_date
+            )
+            last_hour, last_minute = hour_24, minute
 
         dt = datetime(
             year=current_date.year,

@@ -1,8 +1,13 @@
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 
-from data.utils.data_utils import convert_to_24h, determine_day_rollover, parse_time_12h
+from data.utils.data_utils import (
+    convert_to_24h,
+    determine_day_rollover,
+    parse_pre_plain_datetime,
+    parse_time_12h,
+)
 from listener import PLUS_BEER_REGEX, TIME_REGEX
 
 
@@ -60,3 +65,23 @@ def test_rollover_multi_day_gap():
 @pytest.mark.parametrize("text, expected", [("+1", "1"), ("evo +12 ", "12"), ("+300", "300")])
 def test_plus_beer_regex(text, expected):
     assert PLUS_BEER_REGEX.search(text).group(1) == expected
+
+
+@pytest.mark.parametrize(
+    "pre, expected",
+    [
+        ("[8:04 PM, 11/9/2026] +420 727 944 034: ", datetime(2026, 11, 9, 20, 4)),
+        ("[12:22 AM, 8/12/2026] Алекса: ", datetime(2026, 8, 12, 0, 22)),
+        ("[20:04, 09/11/2026] Jonas: ", datetime(2026, 11, 9, 20, 4)),
+        ("[20:04, 9.11.2026] Jonas: ", datetime(2026, 11, 9, 20, 4)),
+    ],
+)
+def test_parse_pre_plain_datetime(pre, expected):
+    assert parse_pre_plain_datetime(pre) == expected
+
+
+@pytest.mark.parametrize(
+    "pre", [None, "", "Jonas: +2", "[8:04 PM] Jonas: ", "[8:04 PM, 13/45/2026] x"]
+)
+def test_parse_pre_plain_datetime_without_usable_date(pre):
+    assert parse_pre_plain_datetime(pre) is None

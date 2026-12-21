@@ -214,3 +214,6 @@ __marimo__/
 chat_listener_data/
 data/beer_images/
 vision/cache/
+
+# removed-row backups (contain names)
+data/backups/
