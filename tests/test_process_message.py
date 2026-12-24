@@ -25,6 +25,7 @@ def fake_messages(monkeypatch):
         tools, "extract_user_timestamp", lambda msg: (msg["time"], msg["user"], None)
     )
     monkeypatch.setattr(tools, "get_beer_count", lambda msg: msg.get("beers"))
+    monkeypatch.setattr(tools, "has_image_thumb", lambda msg: msg.get("thumb", False))
     monkeypatch.setattr(tools, "extract_message_datetime", lambda msg: msg.get("wa_date"))
 
 
@@ -66,3 +67,16 @@ def test_without_labels_falls_back_to_rollover(conn, fake_messages):
         datetime(2026, 11, 6, 2, 0),
     )
     assert saved == {"m0": "2026-11-06T01:00:00Z", "m1": "2026-11-05T23:30:00Z"}
+
+
+def test_photo_still_loading_is_retried_next_pass(conn, fake_messages):
+    seen = set()
+    state = (19, 0, datetime(2026, 12, 17).date())
+    loading = {"user": "a", "time": "6:29 PM", "thumb": True}
+    tools.process_message(loading, "m0", seen, *state, conn)
+    assert "m0" not in seen
+
+    loaded = {**loading, "beers": 3}
+    tools.process_message(loaded, "m0", seen, *state, conn)
+    assert "m0" in seen
+    assert conn.execute("SELECT beer_count FROM messages").fetchall() == [(3,)]
