@@ -55,7 +55,9 @@ def save_message(
         )
         conn.commit()
     except sqlite3.IntegrityError:
-        pass
+        # The failed INSERT still opened a write transaction; without this the
+        # listener keeps the DB locked until the next new message commits.
+        conn.rollback()
 
 
 def fetch_all_messages(conn: sqlite3.Connection) -> List[Row]:
