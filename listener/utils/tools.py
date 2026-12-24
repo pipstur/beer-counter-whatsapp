@@ -18,6 +18,7 @@ from data.utils.data_utils import (
     extract_user_timestamp,
     parse_time_12h,
     get_beer_count,
+    has_image_thumb,
     convert_to_24h,
     determine_day_rollover,
 )
@@ -104,6 +105,10 @@ def process_message(
 
         timestamp, nickname, _ = extract_user_timestamp(msg)
         beer_count = get_beer_count(msg)
+        # A photo whose button hasn't mounted yet reads as "no beer". Leave it
+        # unseen so the next pass retries it instead of dropping it for good.
+        if beer_count is None and has_image_thumb(msg):
+            return last_hour, last_minute, current_date
         seen_ids.add(msg_id)
 
         # WhatsApp's own date beats guessing from midnight wrap-arounds. Any message

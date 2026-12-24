@@ -127,6 +127,12 @@ def has_view_once(msg: Locator) -> bool:
         return False
 
 
+def has_image_thumb(msg: Locator) -> bool:
+    """True for photo messages, even before the 'Open picture' button has mounted.
+    Quoted photos in replies don't carry this, so it won't flag text replies."""
+    return msg.locator('[data-testid="image-thumb"]').count() > 0
+
+
 def get_beer_count(msg: Locator) -> Optional[int]:
     """
     Returns the beer count for a message, or None if it's not beer-relevant.
