@@ -50,14 +50,19 @@ Python implementation of a automated beer counter and dashboard for a personal w
       ```
 
 # Streamlit dashboard screenshots
-![Streamlit dashboard](https://i.imgur.com/Ir8pfCH.png)
+The dashboard UI is in Serbian. The sidebar filters by users, period (7 days, 30 days, this year, all time or a custom range) and grouping (hour, day, week). Three views sit under the header metrics.
 
-## Leaderboard and most drunk at times
-![Leaderboard and most drunk at times](https://i.imgur.com/OUWdpg2.png)
+## Statistika (statistics)
+Beers over time, cumulative total, beers by hour of day and a weekday × time-of-day heatmap.
 
-## User timelines
-![User timelines](https://i.imgur.com/qD0GXnJ.png)
+![Statistics view](docs/screenshots/statistics.png)
 
-## Filters
-![Filter by date, aggregation level (day/week/month) and users](https://i.imgur.com/93WkiQy.png)
+## Korisnici (users)
+Leaderboard, cumulative beers per user, individual user timelines and the race for first place.
 
+![Users view](docs/screenshots/users.png)
+
+## Zabava (fun)
+Achievements, who drinks like whom, regularity vs chaos and the carry of the week.
+
+![Fun view](docs/screenshots/fun.png)
