@@ -66,3 +66,8 @@ Leaderboard, cumulative beers per user, individual user timelines and the race f
 Achievements, who drinks like whom, regularity vs chaos and the carry of the week.
 
 ![Fun view](docs/screenshots/fun.png)
+
+## Wrapped
+A second page (top navigation, `/wrapped`) with a Spotify Wrapped style recap of the year, as tap-through stories. "Cela ekipa" covers the whole group: totals in perspective, months, a year calendar, the craziest day, the group's beer o'clock, monthly kings, the top 10 countdown, records, awards, holidays and inseparable duos. "Moj Wrapped" builds the same for one person: rank, milestones, streaks, rival, drinking buddy and beer twin, badges, a 2027 forecast and a beer personality (Noćna ptica, Vikend ratnik, Penzioner, Tornado, Gajbaš, ...) picked by what makes them stand out from the rest of the group. The last slide saves a 1080×1920 story image and copies a personal `?ko=<name>` link. December shows the year that is ending, the rest of the year shows the previous one.
+
+![Wrapped stories](docs/screenshots/wrapped.png)
