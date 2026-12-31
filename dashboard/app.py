@@ -22,6 +22,8 @@ from utils.render_utils import (
     render_statistics_view,
     render_users_view,
 )
+from utils.wrapped_render import render_wrapped_page
+from utils.wrapped_utils import wrapped_year
 
 VIEWS = ["📈 Statistika", "👤 Korisnici", "🎉 Zabava"]
 DATE_PRESETS = ["7 dana", "30 dana", "Ova godina", "Sve", "Prilagođeno"]
@@ -104,10 +106,7 @@ def pick_aggregation(start_date: date, end_date: date) -> AggregationLevel:
     return level
 
 
-def main() -> None:
-    st.set_page_config(page_title="Brojač Piva", page_icon="🍺", layout="wide")
-    inject_styles()
-
+def dashboard_page() -> None:
     df = load_data()
     if df.empty:
         st.title("🍺 Brojač Piva")
@@ -145,6 +144,28 @@ def main() -> None:
         render_users_view(view_df, agg_level)
     else:
         render_fun_and_patterns(view_df)
+
+
+def wrapped_page() -> None:
+    df = load_data()
+    if df.empty:
+        st.info("Još nema podataka.")
+        return
+    render_wrapped_page(df)
+
+
+def main() -> None:
+    st.set_page_config(page_title="Brojač Piva", page_icon="🍺", layout="wide")
+    inject_styles()
+    year = wrapped_year(local_now())
+    page = st.navigation(
+        [
+            st.Page(dashboard_page, title="Dashboard", icon="📊", default=True),
+            st.Page(wrapped_page, title=f"Wrapped {year}", icon="🎁", url_path="wrapped"),
+        ],
+        position="top",
+    )
+    page.run()
 
 
 if __name__ == "__main__":
